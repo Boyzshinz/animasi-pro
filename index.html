@@ -1,302 +1,362 @@
 
 
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANIMASI PRO V2 — Animation Studio</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANIMASI PRO V3 - Character Studio</title>
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#10131c;color:#fff;
- font-family:Arial,sans-serif;
-}
-header{
- padding:16px 20px;background:#191e2b;
- display:flex;justify-content:space-between;
- align-items:center;border-bottom:1px solid #303749;
-}
-h2{font-size:17px;margin:0}
-.tag{color:#70e0b2;font-size:11px}
-main{padding:16px;max-width:1200px;margin:auto}
-.viewport{
- width:100%;height:440px;background:#202a3a;
- border-radius:12px;overflow:hidden;
- position:relative;border:1px solid #38445b;
-}
-canvas{display:block;width:100%;height:100%}
-.panel{
- background:#191e2b;border:1px solid #303749;
- border-radius:12px;padding:15px;margin-top:14px;
-}
-.controls{display:flex;flex-wrap:wrap;gap:9px}
-button,select{
- background:#303b50;color:white;
- border:1px solid #485773;border-radius:7px;
- padding:11px 15px;cursor:pointer;
-}
-button:hover{background:#435675}
-.primary{background:#167c5b;border-color:#167c5b}
-input[type=range]{width:100%;accent-color:#45d5a0}
-label{font-size:12px;color:#aebbd0}
-.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+body{margin:0;background:#101521;color:#eef3ff;font-family:Arial}
+header{padding:18px;background:#192334;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #35445c}
+h2{margin:0;font-size:19px}
+small{color:#6ce0b0}
+main{max-width:1100px;margin:auto;padding:15px}
+.viewport{height:390px;border:1px solid #43536d;border-radius:13px;overflow:hidden;background:#080d18}
+canvas{display:block}
+.panel{background:#192334;border:1px solid #35445c;border-radius:12px;padding:16px;margin-top:14px}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+button,select{background:#293a53;color:white;border:1px solid #50627d;border-radius:8px;padding:12px;cursor:pointer}
+button.active,.primary{background:#2479c9;border-color:#4299f5}
+select{width:100%}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.status{font-size:12px;color:#70e0b2}
-@media(max-width:600px){
- .viewport{height:350px}
- .grid{grid-template-columns:1fr}
- header{padding:13px}
-}
+input[type=range]{width:100%;accent-color:#54a6ff}
+label{display:block;color:#aabbd2;font-size:13px;margin:12px 0 7px}
+.value{color:#71dbb2}
+@media(max-width:500px){.viewport{height:330px}.grid{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
 <header>
- <h2>ANIMASI PRO V2</h2>
- <span class="tag">STUDIO WORKSPACE</span>
+ <h2>ANIMASI <span style="color:#5ca9ff">PRO V3</span></h2>
+ <small id="status">ENGINE ONLINE</small>
 </header>
 
 <main>
- <div class="row">
-  <strong>3D Animation Viewport</strong>
-  <span class="status" id="status">READY</span>
+ <div class="heading">
+  <b>CHARACTER STUDIO</b>
+  <small>2D CHARACTER / 3D WORLD</small>
  </div>
 
  <div class="viewport" id="viewport"></div>
 
  <div class="panel">
+  <div class="heading"><b>Character Motion</b></div>
   <div class="controls">
-   <button class="primary" id="play">▶ PLAY</button>
-   <button id="reset">↻ RESET CAMERA</button>
-   <button id="pause">Ⅱ PAUSE</button>
+   <button class="active" data-motion="idle">Idle</button>
+   <button data-motion="walk">Walk</button>
+   <button data-motion="run">Run</button>
+   <button data-motion="talk">Talk</button>
   </div>
- </div>
-
- <div class="panel">
-  <div class="row">
-   <strong>Timeline</strong>
-   <span id="time">0.0 / 10.0 s</span>
-  </div>
-  <input id="timeline" type="range" min="0" max="10" step="0.1" value="0">
-  <div class="controls" style="margin-top:12px">
-   <button id="back">−1s</button>
-   <button id="forward">+1s</button>
-   <button id="start">START</button>
-  </div>
+  <label>Movement Speed <span class="value" id="speedValue">1.0x</span></label>
+  <input id="speed" type="range" min="0.2" max="3" step="0.1" value="1">
  </div>
 
  <div class="grid">
   <div class="panel">
-   <strong>Lighting</strong>
-   <p><select id="lighting">
+   <b>Facial Expression</b>
+   <label>Expression</label>
+   <select id="expression">
+    <option value="happy">Happy</option>
+    <option value="sad">Sad</option>
+    <option value="angry">Angry</option>
+    <option value="surprised">Surprised</option>
+    <option value="neutral">Neutral</option>
+   </select>
+  </div>
+  <div class="panel">
+   <b>Environment</b>
+   <label>Lighting</label>
+   <select id="lighting">
     <option value="day">Daylight</option>
     <option value="sunset">Sunset</option>
     <option value="night">Night</option>
-   </select></p>
-  </div>
-
-  <div class="panel">
-   <strong>Camera</strong>
-   <p><select id="camera">
-    <option value="cinematic">Cinematic</option>
-    <option value="wide">Wide</option>
-    <option value="close">Close</option>
-   </select></p>
+   </select>
   </div>
  </div>
 
  <div class="panel">
-  <strong>System Diagnostics</strong>
-  <p class="status" id="diagnostics">3D ENGINE INITIALIZING...</p>
-  <p><label>Drag layar untuk memutar kamera. Scroll untuk zoom.</label></p>
+  <div class="heading">
+   <b>ANIMATION TIMELINE</b>
+   <span class="value" id="time">0.0 / 10.0 s</span>
+  </div>
+  <input id="timeline" type="range" min="0" max="10" step="0.1" value="0">
+  <div class="controls" style="margin-top:12px">
+   <button class="primary" id="play">▶ PLAY</button>
+   <button id="pause">Ⅱ PAUSE</button>
+   <button id="reset">↻ RESET</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <b>Character Controls</b>
+  <label>Character Height</label>
+  <input id="height" type="range" min="0.7" max="1.4" step="0.05" value="1">
+  <label>Character Position</label>
+  <input id="position" type="range" min="-4" max="4" step="0.1" value="0">
+ </div>
+
+ <div class="panel">
+  <b>System Diagnostics</b>
+  <p class="value" id="diagnostics">3D ENGINE READY</p>
  </div>
 </main>
 
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from
- 'three/addons/controls/OrbitControls.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const viewport=document.getElementById('viewport');
-
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9cc9e8);
-scene.fog=new THREE.Fog(0x9cc9e8,25,65);
+scene.background=new THREE.Color(0x9bbbd7);
+scene.fog=new THREE.Fog(0x9bbbd7,20,55);
 
 const camera=new THREE.PerspectiveCamera(
- 45,viewport.clientWidth/viewport.clientHeight,0.1,1000
+ 45,viewport.clientWidth/viewport.clientHeight,.1,100
 );
-camera.position.set(9,7,12);
+camera.position.set(7,5,10);
 
-const renderer=new THREE.WebGLRenderer({
- antialias:true
-});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(viewport.clientWidth,viewport.clientHeight);
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
 viewport.appendChild(renderer.domElement);
 
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
-controls.target.set(0,1,0);
-controls.maxPolarAngle=Math.PI/2.05;
+controls.target.set(0,1.5,0);
 
-const ambient=new THREE.HemisphereLight(0xffffff,0x526070,2);
-scene.add(ambient);
+scene.add(new THREE.HemisphereLight(0xffffff,0x536075,2));
 
 const sun=new THREE.DirectionalLight(0xffffff,3);
-sun.position.set(7,12,5);
+sun.position.set(6,10,5);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
 scene.add(sun);
 
+// ENVIRONMENT
 const ground=new THREE.Mesh(
  new THREE.PlaneGeometry(100,100),
- new THREE.MeshStandardMaterial({color:0x697d65})
+ new THREE.MeshStandardMaterial({color:0x647d68})
 );
 ground.rotation.x=-Math.PI/2;
 ground.receiveShadow=true;
 scene.add(ground);
 
-// ROAD
 const road=new THREE.Mesh(
- new THREE.BoxGeometry(20,0.08,4),
- new THREE.MeshStandardMaterial({color:0x343b43})
+ new THREE.BoxGeometry(24,.08,4),
+ new THREE.MeshStandardMaterial({color:0x303741})
 );
-road.position.y=0.05;
-road.receiveShadow=true;
+road.position.y=.04;
 scene.add(road);
 
-for(let i=-9;i<10;i+=2){
+for(let x=-11;x<12;x+=3){
  const line=new THREE.Mesh(
-  new THREE.BoxGeometry(1,0.02,0.08),
-  new THREE.MeshStandardMaterial({color:0xf4e6a4})
+  new THREE.BoxGeometry(1.2,.02,.07),
+  new THREE.MeshBasicMaterial({color:0xe5d8a0})
  );
- line.position.set(i,0.105,0);
+ line.position.set(x,.1,0);
  scene.add(line);
 }
 
-// BUILDINGS
-for(let i=0;i<12;i++){
- const h=2+Math.random()*5;
+for(let i=0;i<10;i++){
+ const h=2+Math.random()*4;
  const building=new THREE.Mesh(
-  new THREE.BoxGeometry(1.7,h,1.8),
-  new THREE.MeshStandardMaterial({
-   color:new THREE.Color().setHSL(
-    0.55+Math.random()*0.12,0.25,0.35+Math.random()*0.2
-   )
-  })
+  new THREE.BoxGeometry(2,h,2),
+  new THREE.MeshStandardMaterial({color:0x64748b})
  );
- building.position.set(
-  (i%6)*3-8,h/2,-6-Math.floor(i/6)*4
- );
+ building.position.set((i%5)*4-8,h/2,-6);
  building.castShadow=true;
- building.receiveShadow=true;
  scene.add(building);
 }
 
-// 2D CHARACTER CANVAS
-const canvas=document.createElement('canvas');
-canvas.width=512;
-canvas.height=768;
-const ctx=canvas.getContext('2d');
+// CHARACTER
+const character=new THREE.Group();
+scene.add(character);
 
-function drawCharacter(){
- ctx.clearRect(0,0,512,768);
+const skin=new THREE.MeshStandardMaterial({color:0xf1bd98});
+const shirt=new THREE.MeshStandardMaterial({color:0x258bd0});
+const pants=new THREE.MeshStandardMaterial({color:0x172d50});
+const dark=new THREE.MeshStandardMaterial({color:0x241c28});
 
- // Hair
- ctx.fillStyle='#29202a';
- ctx.beginPath();
- ctx.ellipse(256,205,125,145,0,0,Math.PI*2);
- ctx.fill();
-
- // Face
- ctx.fillStyle='#f1b58c';
- ctx.beginPath();
- ctx.ellipse(256,230,103,125,0,0,Math.PI*2);
- ctx.fill();
-
- // Hair top
- ctx.fillStyle='#29202a';
- ctx.beginPath();
- ctx.ellipse(256,140,110,85,0,Math.PI,Math.PI*2);
- ctx.fill();
-
- // Eyes
- ctx.fillStyle='#241c1a';
- ctx.beginPath();
- ctx.arc(218,225,9,0,Math.PI*2);
- ctx.arc(294,225,9,0,Math.PI*2);
- ctx.fill();
-
- // Mouth
- ctx.strokeStyle='#873c39';
- ctx.lineWidth=6;
- ctx.beginPath();
- ctx.arc(256,270,23,0.2,Math.PI-0.2);
- ctx.stroke();
-
- // Body
- ctx.fillStyle='#e75a4c';
- ctx.beginPath();
- ctx.roundRect(151,360,210,230,55);
- ctx.fill();
-
- // Arms
- ctx.fillStyle='#f1b58c';
- ctx.fillRect(115,380,42,150);
- ctx.fillRect(355,380,42,150);
-
- // Legs
- ctx.fillStyle='#252d49';
- ctx.fillRect(175,570,65,155);
- ctx.fillRect(272,570,65,155);
+function capsule(parent,radius,length,material){
+ const mesh=new THREE.Mesh(
+  new THREE.CapsuleGeometry(radius,length,5,10),material
+ );
+ mesh.castShadow=true;
+ parent.add(mesh);
+ return mesh;
 }
 
-drawCharacter();
+// BODY
+const body=new THREE.Mesh(
+ new THREE.CapsuleGeometry(.38,.55,5,12),shirt
+);
+body.position.y=1.65;
+body.castShadow=true;
+character.add(body);
 
-const texture=new THREE.CanvasTexture(canvas);
-texture.colorSpace=THREE.SRGBColorSpace;
+// HEAD
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.46,32,24),skin
+);
+head.scale.set(1,.95,.75);
+head.position.y=2.65;
+head.castShadow=true;
+character.add(head);
 
-const character=new THREE.Mesh(
- new THREE.PlaneGeometry(2.5,3.8),
+// HAIR
+const hair=new THREE.Mesh(
+ new THREE.SphereGeometry(.47,32,16,0,Math.PI*2,0,Math.PI/2),
+ dark
+);
+hair.scale.set(1,.9,.8);
+hair.position.set(0,2.91,0);
+character.add(hair);
+
+// FACE TEXTURE
+const faceCanvas=document.createElement('canvas');
+faceCanvas.width=512;
+faceCanvas.height=512;
+const ctx=faceCanvas.getContext('2d');
+const faceTexture=new THREE.CanvasTexture(faceCanvas);
+faceTexture.colorSpace=THREE.SRGBColorSpace;
+
+const face=new THREE.Mesh(
+ new THREE.PlaneGeometry(.65,.65),
  new THREE.MeshBasicMaterial({
-  map:texture,transparent:true,side:THREE.DoubleSide
+  map:faceTexture,transparent:true,depthWrite:false
  })
 );
-character.position.set(0,2,0);
-scene.add(character);
+face.position.set(0,2.68,.36);
+character.add(face);
+
+let expression='happy';
+
+function drawFace(){
+ ctx.clearRect(0,0,512,512);
+ ctx.fillStyle='#251b19';
+
+ // Eyes
+ if(expression==='surprised'){
+  ctx.beginPath();
+  ctx.arc(175,220,28,0,Math.PI*2);
+  ctx.arc(337,220,28,0,Math.PI*2);
+  ctx.fill();
+ }else{
+  ctx.beginPath();
+  ctx.arc(175,220,17,0,Math.PI*2);
+  ctx.arc(337,220,17,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ ctx.strokeStyle='#37221f';
+ ctx.lineWidth=13;
+ ctx.lineCap='round';
+ ctx.beginPath();
+
+ if(expression==='happy'){
+  ctx.arc(256,270,65,.2,Math.PI-.2);
+ }else if(expression==='sad'){
+  ctx.arc(256,350,65,Math.PI+.2,Math.PI*2-.2);
+ }else if(expression==='angry'){
+  ctx.moveTo(125,160);ctx.lineTo(200,190);
+  ctx.moveTo(390,160);ctx.lineTo(315,190);
+  ctx.moveTo(205,340);ctx.lineTo(307,340);
+ }else if(expression==='surprised'){
+  ctx.arc(256,315,30,0,Math.PI*2);
+ }else{
+  ctx.moveTo(210,300);ctx.lineTo(302,300);
+ }
+ ctx.stroke();
+ faceTexture.needsUpdate=true;
+}
+drawFace();
+
+// ARMS
+const leftArm=new THREE.Group();
+leftArm.position.set(-.38,1.95,0);
+character.add(leftArm);
+const leftUpper=capsule(leftArm,.105,.34,skin);
+leftUpper.position.y=-.3;
+
+const rightArm=new THREE.Group();
+rightArm.position.set(.38,1.95,0);
+character.add(rightArm);
+const rightUpper=capsule(rightArm,.105,.34,skin);
+rightUpper.position.y=-.3;
+
+// LEGS
+const leftLeg=new THREE.Group();
+leftLeg.position.set(-.2,1.25,0);
+character.add(leftLeg);
+const leftFoot=capsule(leftLeg,.13,.43,pants);
+leftFoot.position.y=-.35;
+
+const rightLeg=new THREE.Group();
+rightLeg.position.set(.2,1.25,0);
+character.add(rightLeg);
+const rightFoot=capsule(rightLeg,.13,.43,pants);
+rightFoot.position.y=-.35;
 
 // SHADOW
 const shadow=new THREE.Mesh(
- new THREE.CircleGeometry(1.1,32),
- new THREE.MeshBasicMaterial({
-  color:0x18202b,transparent:true,opacity:0.3
- })
+ new THREE.CircleGeometry(.75,32),
+ new THREE.MeshBasicMaterial({color:0x18202a,transparent:true,opacity:.3})
 );
 shadow.rotation.x=-Math.PI/2;
-shadow.position.y=0.12;
+shadow.position.y=.11;
 scene.add(shadow);
 
 // ANIMATION
+let motion='idle';
 let playing=false;
 let elapsed=0;
+let speed=1;
 const clock=new THREE.Clock();
+
+function updateMotion(t){
+ const wave=Math.sin(t*5*speed);
+ const fast=Math.sin(t*9*speed);
+
+ leftArm.rotation.x=0;
+ rightArm.rotation.x=0;
+ leftLeg.rotation.x=0;
+ rightLeg.rotation.x=0;
+ character.position.y=0;
+
+ if(motion==='idle'){
+  character.position.y=.04*Math.sin(t*2);
+  leftArm.rotation.x=.06*wave;
+  rightArm.rotation.x=-.06*wave;
+ }
+ if(motion==='walk'){
+  leftLeg.rotation.x=wave*.65;
+  rightLeg.rotation.x=-wave*.65;
+  leftArm.rotation.x=-wave*.55;
+  rightArm.rotation.x=wave*.55;
+  character.position.y=Math.abs(wave)*.08;
+ }
+ if(motion==='run'){
+  leftLeg.rotation.x=fast*.95;
+  rightLeg.rotation.x=-fast*.95;
+  leftArm.rotation.x=-fast*.9;
+  rightArm.rotation.x=fast*.9;
+  character.position.y=Math.abs(fast)*.16;
+ }
+ if(motion==='talk'){
+  rightArm.rotation.x=-.7+Math.sin(t*4)*.2;
+  leftArm.rotation.x=.15;
+  character.position.y=.02*Math.sin(t*3);
+ }
+}
 
 function setTime(t){
  elapsed=Math.max(0,Math.min(10,t));
@@ -305,38 +365,52 @@ function setTime(t){
  elapsed.toFixed(1)+' / 10.0 s';
 }
 
-function animate(){
- requestAnimationFrame(animate);
+document.querySelectorAll('[data-motion]').forEach(btn=>{
+ btn.onclick=()=>{
+  motion=btn.dataset.motion;
+  document.querySelectorAll('[data-motion]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('diagnostics').textContent='MOTION: '+motion.toUpperCase();
+ };
+});
 
- const dt=Math.min(clock.getDelta(),0.05);
+document.getElementById('expression').onchange=e=>{
+ expression=e.target.value;
+ drawFace();
+};
 
- if(playing){
-  elapsed+=dt;
-  if(elapsed>=10){
-   elapsed=10;
-   playing=false;
-   document.getElementById('status').textContent='FINISHED';
-  }
-  setTime(elapsed);
+document.getElementById('speed').oninput=e=>{
+ speed=Number(e.target.value);
+ document.getElementById('speedValue').textContent=speed.toFixed(1)+'x';
+};
+
+document.getElementById('height').oninput=e=>{
+ character.scale.setScalar(Number(e.target.value));
+};
+
+document.getElementById('position').oninput=e=>{
+ character.position.x=Number(e.target.value);
+};
+
+document.getElementById('lighting').onchange=e=>{
+ const v=e.target.value;
+ if(v==='day'){
+  scene.background.set(0x9bbbd7);
+  sun.intensity=3;
+ }else if(v==='sunset'){
+  scene.background.set(0xd98261);
+  sun.intensity=1.8;
+ }else{
+  scene.background.set(0x10182e);
+  sun.intensity=.35;
  }
+ scene.fog.color.copy(scene.background);
+};
 
- character.position.y=2+
-  (playing?Math.sin(elapsed*5)*0.12:0);
-
- character.rotation.y=
-  Math.sin(elapsed*1.5)*0.08;
-
- controls.update();
- renderer.render(scene,camera);
-}
-
-animate();
-
-// BUTTONS
 document.getElementById('play').onclick=()=>{
+ if(elapsed>=10)setTime(0);
  playing=true;
  document.getElementById('status').textContent='PLAYING';
- if(elapsed>=10)setTime(0);
 };
 
 document.getElementById('pause').onclick=()=>{
@@ -345,8 +419,12 @@ document.getElementById('pause').onclick=()=>{
 };
 
 document.getElementById('reset').onclick=()=>{
- camera.position.set(9,7,12);
- controls.target.set(0,1,0);
+ playing=false;
+ setTime(0);
+ character.position.set(0,0,0);
+ character.scale.setScalar(1);
+ camera.position.set(7,5,10);
+ controls.target.set(0,1.5,0);
  controls.update();
 };
 
@@ -355,46 +433,23 @@ document.getElementById('timeline').oninput=e=>{
  setTime(Number(e.target.value));
 };
 
-document.getElementById('back').onclick=()=>setTime(elapsed-1);
-document.getElementById('forward').onclick=()=>setTime(elapsed+1);
-document.getElementById('start').onclick=()=>setTime(0);
-
-// LIGHTING
-document.getElementById('lighting').onchange=e=>{
- const mode=e.target.value;
-
- if(mode==='day'){
-  scene.background.set(0x9cc9e8);
-  scene.fog.color.set(0x9cc9e8);
-  ambient.intensity=2;
-  sun.intensity=3;
- }else if(mode==='sunset'){
-  scene.background.set(0xe78c64);
-  scene.fog.color.set(0xe78c64);
-  ambient.intensity=1.2;
-  sun.intensity=2;
- }else{
-  scene.background.set(0x10172d);
-  scene.fog.color.set(0x10172d);
-  ambient.intensity=0.35;
-  sun.intensity=0.4;
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ if(playing){
+  elapsed+=dt;
+  if(elapsed>=10){
+   setTime(10);
+   playing=false;
+   document.getElementById('status').textContent='FINISHED';
+  }else setTime(elapsed);
  }
-};
-
-// CAMERA
-document.getElementById('camera').onchange=e=>{
- const mode=e.target.value;
-
- if(mode==='cinematic')
-  camera.position.set(9,7,12);
- if(mode==='wide')
-  camera.position.set(15,10,18);
- if(mode==='close')
-  camera.position.set(4,4,7);
-
- controls.target.set(0,1,0);
+ updateMotion(elapsed);
+ shadow.position.x=character.position.x;
  controls.update();
-};
+ renderer.render(scene,camera);
+}
+animate();
 
 function resize(){
  const w=viewport.clientWidth;
@@ -403,14 +458,13 @@ function resize(){
  camera.updateProjectionMatrix();
  renderer.setSize(w,h);
 }
-
 window.addEventListener('resize',resize);
-
 document.getElementById('diagnostics').textContent=
- 'ENGINE ONLINE | THREE.JS | 3D VIEWPORT READY';
+ 'CHARACTER RIG ONLINE | 3D WORLD READY';
 </script>
 </body>
 </html>
+
 
 
 
