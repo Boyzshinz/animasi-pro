@@ -3,76 +3,98 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ROBLOX STORYVERSE STUDIO</title>
+<title>ROBLOX STORYVERSE V2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif}
-header{padding:16px;background:#111a2c;border-bottom:1px solid #263653}
-h2{margin:0;color:#65c8ff}
-small{color:#91a6c4}
-main{padding:14px;max-width:1100px;margin:auto}
-#stage{height:430px;background:#101b30;border:1px solid #304563;border-radius:12px;overflow:hidden}
+body{margin:0;background:#090d16;color:#eaf2ff;font:13px Arial}
+header{height:55px;background:#121b2c;border-bottom:1px solid #293950;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+h2{font-size:16px;color:#64caff;margin:0}
+button,select{background:#243b59;color:white;border:1px solid #3c5778;padding:9px;border-radius:6px;cursor:pointer}
+button:hover{background:#176caa}
+.layout{display:grid;grid-template-columns:190px 1fr 220px;gap:8px;padding:8px;height:calc(100vh - 135px)}
+.panel{background:#121c2d;border:1px solid #293950;border-radius:8px;padding:12px;overflow:auto}
+#stage{height:100%;min-height:300px;border-radius:8px;overflow:hidden;background:#17243a}
 canvas{display:block}
-.panel{background:#141e32;padding:14px;border-radius:12px;margin-top:12px}
-button,select{background:#2369a9;color:white;border:0;padding:11px;border-radius:7px;margin:4px;cursor:pointer}
-button:hover{background:#328bd5}
-input{accent-color:#48baff}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#status{color:#7fe5b1}
+h3{font-size:12px;color:#65caff;margin:4px 0 13px}
+.item{padding:10px;background:#1b2a40;margin:5px 0;border-radius:5px;cursor:pointer}
+.item:hover{background:#28517a}
+label{display:block;margin:13px 0 5px;color:#a9bdd7}
+input[type=range]{width:100%;accent-color:#39aaff}
+input[type=number]{width:100%;padding:7px;background:#0b1423;color:white;border:1px solid #344b68;border-radius:5px}
+.row{display:flex;gap:5px;flex-wrap:wrap}
+.timeline{height:72px;margin:0 8px 8px;background:#121c2d;border:1px solid #293950;border-radius:8px;padding:10px}
+#status{color:#7ee3ad;margin-top:10px}
+@media(max-width:750px){.layout{grid-template-columns:105px 1fr;height:auto}.right{grid-column:1/3}#stage{height:420px}.panel{padding:8px}}
 </style>
 </head>
 <body>
 <header>
-<h2>ROBLOX STORYVERSE STUDIO</h2>
-<small>3D Anime Animation Workspace · V1</small>
+<h2>ROBLOX STORYVERSE STUDIO V2</h2>
+<div class="row">
+<button id="save">Save Project</button>
+<button id="load">Load Project</button>
+</div>
 </header>
-<main>
+
+<div class="layout">
+<section class="panel">
+<h3>SCENE HIERARCHY</h3>
+<div class="item" onclick="selectObject('avatar')">🧍 Character</div>
+<div class="item" onclick="selectObject('floor')">▰ Ground</div>
+<div class="item" onclick="selectObject('cube')">◼ Object</div>
+<hr>
+<h3>ANIMATION</h3>
+<button onclick="setAction('idle')">Idle</button>
+<button onclick="setAction('walk')">Walk</button>
+<button onclick="setAction('run')">Run</button>
+<button onclick="setAction('jump')">Jump</button>
+<button onclick="setAction('wave')">Wave</button>
+</section>
+
 <div id="stage"></div>
 
-<div class="panel">
-<strong>CHARACTER CONTROL</strong>
-<div class="row">
-<button onclick="move('idle')">Idle</button>
-<button onclick="move('walk')">Walk</button>
-<button onclick="move('run')">Run</button>
-<button onclick="move('jump')">Jump</button>
-<button onclick="move('wave')">Wave</button>
+<section class="panel right">
+<h3>TRANSFORM EDITOR</h3>
+<div id="selected">Selected: Character</div>
+<div id="transform">
+<label>Position X</label><input type="number" id="px" step=".1" value="0">
+<label>Position Y</label><input type="number" id="py" step=".1" value="0">
+<label>Position Z</label><input type="number" id="pz" step=".1" value="0">
+<label>Rotation Y</label><input type="number" id="ry" step="5" value="0">
+<label>Scale</label><input type="number" id="sc" step=".1" value="1" min=".1">
+<button onclick="applyTransform()">Apply Transform</button>
 </div>
+<hr>
+<h3>CAMERA</h3>
+<div class="row">
+<button onclick="view('front')">Front</button>
+<button onclick="view('side')">Side</button>
+<button onclick="view('wide')">Wide</button>
+</div>
+<h3>LIGHTING</h3>
+<button onclick="changeLight()">Change Lighting</button>
+<p id="status">Studio V2 ready.</p>
+</section>
 </div>
 
-<div class="panel">
-<strong>CAMERA & LIGHTING</strong>
-<div class="row">
-<button onclick="cameraView('front')">Front</button>
-<button onclick="cameraView('side')">Side</button>
-<button onclick="cameraView('wide')">Wide</button>
-<button onclick="lighting()">Change Lighting</button>
-</div>
-</div>
-
-<div class="panel">
-<strong>ANIMATION TIMELINE</strong>
+<div class="timeline">
 <div class="row">
 <button onclick="play()">▶ Play</button>
 <button onclick="pause()">Ⅱ Pause</button>
+<button onclick="addKey()">＋ Keyframe</button>
 <button onclick="reset()">↺ Reset</button>
 </div>
-<input id="timeline" type="range" min="0" max="100" value="0" style="width:100%">
+<label>Timeline</label>
+<input id="time" type="range" min="0" max="100" value="0">
 </div>
 
-<div class="panel">
-<strong>CLAUDE AI MOTION IMPORT</strong>
-<p><small>Masukkan instruksi gerakan JSON dari Claude Custom Skill.</small></p>
-<input type="file" id="jsonFile" accept=".json">
-<button onclick="importJSON()">Import Motion</button>
-<p id="status">Studio siap digunakan.</p>
-</div>
-</main>
+<input type="file" id="file" accept=".json" hidden>
 
 <script type="module">
 import * as THREE from
@@ -80,147 +102,212 @@ import * as THREE from
 
 const stage=document.getElementById('stage');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x101b30);
+scene.background=new THREE.Color(0x17243a);
 
-const camera=new THREE.PerspectiveCamera(45,stage.clientWidth/stage.clientHeight,.1,100);
+const camera=new THREE.PerspectiveCamera(45,1,.1,100);
 camera.position.set(5,4,7);
 camera.lookAt(0,1,0);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(stage.clientWidth,stage.clientHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 stage.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x42516e,2));
+scene.add(new THREE.HemisphereLight(0xffffff,0x46536b,2));
 const sun=new THREE.DirectionalLight(0xffffff,3);
-sun.position.set(4,8,5);
+sun.position.set(5,8,5);
 sun.castShadow=true;
 scene.add(sun);
 
-const floor=new THREE.Mesh(
+const ground=new THREE.Mesh(
 new THREE.PlaneGeometry(30,30),
-new THREE.MeshStandardMaterial({color:0x25344b})
+new THREE.MeshStandardMaterial({color:0x34445a})
 );
-floor.rotation.x=-Math.PI/2;
-floor.receiveShadow=true;
-scene.add(floor);
-scene.add(new THREE.GridHelper(30,30,0x52708e,0x34465e));
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
+ground.name='floor';
+
+const grid=new THREE.GridHelper(30,30,0x68809b,0x40516a);
+scene.add(grid);
 
 const avatar=new THREE.Group();
+avatar.name='avatar';
 scene.add(avatar);
 
-function block(w,h,d,color,x,y,z,parent=avatar){
-const mesh=new THREE.Mesh(
+function block(parent,w,h,d,color,x,y,z){
+const m=new THREE.Mesh(
 new THREE.BoxGeometry(w,h,d),
 new THREE.MeshStandardMaterial({color,roughness:.65})
 );
-mesh.position.set(x,y,z);
-mesh.castShadow=true;
-mesh.receiveShadow=true;
-parent.add(mesh);
-return mesh;
+m.position.set(x,y,z);
+m.castShadow=true;
+m.receiveShadow=true;
+parent.add(m);
+return m;
 }
 
-const blue=0x2788db,skin=0xffc69c,dark=0x17243a;
-block(.85,.9,.45,blue,0,1.35,0);
-const head=block(.72,.72,.72,skin,0,2.2,0);
-block(.16,.12,.04,dark,-.17,2.25,.37);
-block(.16,.12,.04,dark,.17,2.25,.37);
+block(avatar,.85,.9,.45,0x2788db,0,1.35,0);
+block(avatar,.72,.72,.72,0xffc69c,0,2.2,0);
+block(avatar,.16,.12,.04,0x17243a,-.17,2.25,.37);
+block(avatar,.16,.12,.04,0x17243a,.17,2.25,.37);
 
-const leftArm=new THREE.Group();
-leftArm.position.set(-.52,1.72,0);
-avatar.add(leftArm);
-block(.25,.85,.28,skin,0,-.35,0,leftArm);
+const arms=[],legs=[];
+for(const side of [-1,1]){
+const arm=new THREE.Group();
+arm.position.set(side*.52,1.72,0);
+avatar.add(arm);
+block(arm,.25,.85,.28,0xffc69c,0,-.35,0);
+arms.push(arm);
 
-const rightArm=new THREE.Group();
-rightArm.position.set(.52,1.72,0);
-avatar.add(rightArm);
-block(.25,.85,.28,skin,0,-.35,0,rightArm);
+const leg=new THREE.Group();
+leg.position.set(side*.23,.9,0);
+avatar.add(leg);
+block(leg,.32,.9,.35,0x17243a,0,-.45,0);
+legs.push(leg);
+}
 
-const leftLeg=new THREE.Group();
-leftLeg.position.set(-.23,.9,0);
-avatar.add(leftLeg);
-block(.32,.9,.35,dark,0,-.45,0,leftLeg);
+const cube=block(scene,1,1,1,0xe7a34c,2,.5,0);
+cube.name='cube';
 
-const rightLeg=new THREE.Group();
-rightLeg.position.set(.23,.9,0);
-avatar.add(rightLeg);
-block(.32,.9,.35,dark,0,-.45,0,rightLeg);
+let selected=avatar,action='idle',clock=0,running=false,lightMode=0;
+let keys=[];
 
-let action='idle',playing=true,clock=0,lightMode=0;
-const timeline=document.getElementById('timeline');
+function resize(){
+const w=stage.clientWidth,h=stage.clientHeight;
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+renderer.setSize(w,h);
+}
+new ResizeObserver(resize).observe(stage);
+resize();
 
-window.move=(name)=>{action=name;clock=0;};
-window.play=()=>playing=true;
-window.pause=()=>playing=false;
-window.reset=()=>{clock=0;timeline.value=0;avatar.position.set(0,0,0);};
-window.cameraView=(v)=>{
+window.selectObject=(name)=>{
+selected=scene.getObjectByName(name);
+document.getElementById('selected').textContent='Selected: '+name;
+document.getElementById('px').value=selected.position.x;
+document.getElementById('py').value=selected.position.y;
+document.getElementById('pz').value=selected.position.z;
+document.getElementById('ry').value=THREE.MathUtils.radToDeg(selected.rotation.y);
+document.getElementById('sc').value=selected.scale.x;
+};
+
+window.applyTransform=()=>{
+selected.position.set(+px.value,+py.value,+pz.value);
+selected.rotation.y=THREE.MathUtils.degToRad(+ry.value);
+selected.scale.setScalar(+sc.value);
+};
+
+window.setAction=(a)=>{action=a;clock=0;};
+window.view=(v)=>{
 if(v==='front')camera.position.set(0,3,9);
 if(v==='side')camera.position.set(9,3,0);
 if(v==='wide')camera.position.set(7,6,10);
 camera.lookAt(0,1,0);
 };
-window.lighting=()=>{
+window.changeLight=()=>{
 lightMode=(lightMode+1)%3;
 sun.intensity=[3,1,4][lightMode];
-scene.background=new THREE.Color([0x101b30,0x27334b,0x172039][lightMode]);
+scene.background=new THREE.Color(
+[0x17243a,0x33435c,0x080d20][lightMode]);
+};
+window.play=()=>running=true;
+window.pause=()=>running=false;
+window.reset=()=>{
+running=false;clock=0;time.value=0;
+avatar.position.set(0,0,0);
+arms.forEach(a=>a.rotation.set(0,0,0));
+legs.forEach(a=>a.rotation.set(0,0,0));
 };
 
-window.importJSON=()=>{
-const file=document.getElementById('jsonFile').files[0];
-if(!file)return alert('Pilih file JSON dahulu');
+window.addKey=()=>{
+keys.push({
+time:+time.value,
+position:avatar.position.toArray(),
+rotation:avatar.rotation.y
+});
+document.getElementById('status').textContent=
+'Keyframe added: '+time.value;
+};
+
+time.oninput=()=>{
+clock=+time.value/10;
+if(keys.length){
+const k=[...keys].sort((a,b)=>a.time-b.time)
+.find(x=>x.time>=+time.value)||keys[keys.length-1];
+avatar.position.fromArray(k.position);
+avatar.rotation.y=k.rotation;
+}
+};
+
+function saveProject(){
+const data={
+project:'ROBLOX STORYVERSE',
+version:2,
+action,
+avatar:{
+position:avatar.position.toArray(),
+rotation:avatar.rotation.toArray(),
+scale:avatar.scale.toArray()
+},
+cube:{
+position:cube.position.toArray()
+},
+keyframes:keys
+};
+const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='roblox-storyverse-project.json';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+document.getElementById('save').onclick=saveProject;
+
+document.getElementById('load').onclick=()=>file.click();
+file.onchange=()=>{
 const reader=new FileReader();
 reader.onload=()=>{
 try{
-const data=JSON.parse(reader.result);
-if(data.action)move(data.action);
-document.getElementById('status').textContent=
-'Motion berhasil dibaca: '+(data.action||'JSON diterima');
+const d=JSON.parse(reader.result);
+avatar.position.fromArray(d.avatar.position);
+avatar.rotation.fromArray(d.avatar.rotation);
+avatar.scale.fromArray(d.avatar.scale);
+if(d.cube)cube.position.fromArray(d.cube.position);
+keys=d.keyframes||[];
+action=d.action||'idle';
+document.getElementById('status').textContent='Project loaded!';
 }catch(e){
-document.getElementById('status').textContent='Format JSON tidak valid.';
+document.getElementById('status').textContent='Invalid project file.';
 }
 };
-reader.readAsText(file);
+reader.readAsText(file.files[0]);
 };
 
 function animate(){
 requestAnimationFrame(animate);
-if(playing){
+if(running){
 clock+=.025;
-timeline.value=(clock*5)%100;
+time.value=(clock*10)%100;
 }
 const t=clock;
-avatar.position.y=0;
-leftArm.rotation.x=0;
-rightArm.rotation.x=0;
-leftLeg.rotation.x=0;
-rightLeg.rotation.x=0;
+arms.forEach(a=>a.rotation.set(0,0,0));
+legs.forEach(a=>a.rotation.set(0,0,0));
 
 if(action==='walk'||action==='run'){
-const speed=action==='run'?12:6;
-leftLeg.rotation.x=Math.sin(t*speed)*.65;
-rightLeg.rotation.x=-Math.sin(t*speed)*.65;
-leftArm.rotation.x=-leftLeg.rotation.x;
-rightArm.rotation.x=-rightLeg.rotation.x;
+const s=action==='run'?12:6;
+legs[0].rotation.x=Math.sin(t*s)*.65;
+legs[1].rotation.x=-Math.sin(t*s)*.65;
+arms[0].rotation.x=-legs[0].rotation.x;
+arms[1].rotation.x=-legs[1].rotation.x;
 }
 if(action==='jump')avatar.position.y=Math.abs(Math.sin(t*3))*1.5;
-if(action==='wave')rightArm.rotation.z=Math.sin(t*5)*.9;
+if(action==='wave')arms[1].rotation.z=Math.sin(t*5)*.9;
 if(action==='idle')avatar.position.y=Math.sin(t*2)*.025;
 
 renderer.render(scene,camera);
 }
 animate();
-
-new ResizeObserver(()=>{
-camera.aspect=stage.clientWidth/stage.clientHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(stage.clientWidth,stage.clientHeight);
-}).observe(stage);
 </script>
 </body>
 </html>
-
-
-
-
